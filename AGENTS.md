@@ -14,3 +14,4 @@ macOS clipboard history. Lean is the main feature: no dependencies, and measure 
 - `Deck` draws at 1 pixel per point with no antialiasing, then scales up. Keep coordinates whole and pass text through
   `Pixels.snap`. Text is cached in `stamps`, because drawing it on every frame of a flip took 13 ms.
 - The app is called Flipdex. The bundle id `local.clipboard`, the `Clipboard` data folder and the `Clipboard Dev` certificate keep the old name on purpose: changing the id or certificate loses the Accessibility permission, changing the folder loses the history.
+- `docs/` is the website, served by GitHub Pages from `main`. One HTML file, no build step, no trackers or web fonts. Its numbers come from `scripts/bench.sh`, and its screenshots use made-up clips.

@@ -1,20 +1,45 @@
 # Flipdex
 
-A small, fast clipboard history for macOS 14+. Swift and AppKit, no dependencies.
+A small, fast clipboard history for macOS, drawn as a card file. Swift and AppKit, no dependencies.
+
+[Website](https://alejandro-sg.github.io/flipdex/)
+
+![Flipdex showing clips as a card file](docs/flipdex.png)
 
 It looks like a rotary card file on a 1984 Macintosh: the newest clip is the front card, older ones rise behind it, and
 `↓`, `↑` or scrolling flips through them. **Settings > Appearance > Theme** switches to a plain list that follows light and
 dark mode.
 
+## Requirements
+
+- macOS 14 or later
+- Xcode Command Line Tools with Swift 6 or later (`xcode-select --install`)
+
 ## Install
 
+There is no prebuilt download. You build it yourself.
+
 ```sh
+git clone https://github.com/alejandro-sg/flipdex.git
+cd flipdex
 scripts/install.sh    # builds, copies to /Applications, starts it
 ```
 
-Command Line Tools are enough. Paste needs Accessibility permission, which macOS asks for the first time. An ad hoc build
-loses that permission on every rebuild. To keep it, create a self-signed code signing certificate named `Clipboard Dev`,
-which `build.sh` then uses. To give the app to other people, sign it with an Apple Developer ID and notarize it.
+## Accessibility permission
+
+To paste for you, Flipdex sends `⌘V` to the app you are using. macOS only allows that with the Accessibility permission,
+and asks for it the first time. Without it, copying still works and you paste by hand.
+
+By default the build is signed ad hoc, so every rebuild loses the permission. To keep it, create a self-signed code signing
+certificate named `Clipboard Dev`, which `build.sh` then uses. To give the app to other people, sign it with an Apple
+Developer ID and notarize it.
+
+## Uninstall
+
+1. If you turned on **Open at login**, turn it off in Settings.
+2. Quit the app.
+3. Delete `/Applications/Flipdex.app`.
+4. Delete `~/Library/Application Support/Clipboard`. This erases your history.
 
 ## Develop
 
@@ -58,3 +83,11 @@ Whatever an agent reads goes to that agent's model provider.
 - You can skip apps, kinds of content, and text matching a pattern.
 - Keeps 1,000 clips or 500 MB by default, whichever comes first. Pins are extra.
 - If the history file is damaged, the app offers to start empty and keeps the old file.
+
+## Credits
+
+Inspired by [Maccy](https://github.com/p0deje/Maccy).
+
+## License
+
+[MIT](LICENSE)
