@@ -51,7 +51,7 @@ scripts/bench.sh      # popup speed, idle memory, idle CPU
 
 ## Keys
 
-`⌃⌘V` opens the popup. Change it in Settings (`⌘,` in the popup).
+`⇧⌘C` opens the popup. Change it in Settings (`⌘,` in the popup).
 
 | Key | Does |
 |---|---|

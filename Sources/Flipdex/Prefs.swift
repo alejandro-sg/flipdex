@@ -21,8 +21,8 @@ enum Prefs {
   enum Theme: String { case classic, plain }
   enum Position: String { case center, cursor, menuBar, last }
 
-  @Pref("shortcutKey") static var shortcutKey = 9
-  @Pref("shortcutFlags") static var shortcutFlags = Int(NSEvent.ModifierFlags([.control, .command]).rawValue)
+  @Pref("shortcutKey") static var shortcutKey = 8  // C
+  @Pref("shortcutFlags") static var shortcutFlags = Int(NSEvent.ModifierFlags([.shift, .command]).rawValue)
   @Pref("pasteOnReturn") static var pasteOnReturn = true
   @Pref("plainByDefault") static var plainByDefault = false
   @Pref("theme") static var theme = Theme.classic.rawValue
