@@ -42,9 +42,8 @@ header a { padding-block: 8px; }
 
 .hero { position: relative; overflow: hidden; }
 .hero .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); }
-.lead { max-width: 34ch; margin-block: 24px 32px; font-size: 1.25rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
-.button { background: var(--ink); color: var(--cream); font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: 0 14px 0 0; }
+.lead { margin-block: 24px 32px; font-size: 1.25rem; }
+.button { display: inline-block; background: var(--ink); color: var(--cream); font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: 0 14px 0 0; }
 .button:hover { background: var(--rust); }
 .fine { margin-top: 20px; font-size: 1rem; }
 
@@ -61,7 +60,7 @@ header a { padding-block: 8px; }
 .mac { position: relative; margin-top: 56px; background: #fff; color: #000; border: 2px solid #000; box-shadow: 4px 4px 0 #000; font: 400 1rem/1.5 var(--mac); -webkit-font-smoothing: none; }
 .bar { display: flex; align-items: center; height: 34px; border-bottom: 2px solid #000; padding-inline: 6px; gap: 8px; }
 .bar::before, .bar::after { content: ""; flex: 1; height: 22px; background: repeating-linear-gradient(#000 0 2px, #fff 2px 4px); }
-.desk { position: relative; height: 476px; overflow: hidden; perspective: 1100px;
+.desk { position: relative; height: 444px; overflow: hidden; perspective: 1100px;
   background: conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0 / 4px 4px; }
 .cards { list-style: none; padding: 0; }
 .cards li { position: absolute; left: calc(7% + var(--d) * 1.1%); right: calc(7% + var(--d) * 1.1%); bottom: calc(46px + var(--d) * 32px); height: 196px;
@@ -79,33 +78,28 @@ header a { padding-block: 8px; }
 .rod::before, .rod::after { content: ""; position: absolute; bottom: -6px; width: 12px; height: 38px; background: #fff; border: 2px solid #000; border-radius: 6px; }
 .rod::before { left: 36%; } .rod::after { right: 36%; }
 .foot { display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #000; padding: 6px 8px; gap: 10px; }
-.foot button { font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 8px; padding: 6px 16px; min-height: 44px; cursor: pointer; }
+.foot button { width: 7rem; font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 8px; padding: 6px 16px; min-height: 44px; cursor: pointer; }
+.foot span { white-space: nowrap; }
 .foot button:active { background: #000; color: #fff; }
 
 .dark { background: var(--ink); color: var(--cream); position: relative; z-index: 1; }
-.numbers { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 32px; padding-block: 52px 20px; }
-.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.numbers dd { font: 700 clamp(2.4rem, 4.6vw, 4rem)/1 var(--display); letter-spacing: -.03em; margin-bottom: 8px; }
-.numbers dt { max-width: 20ch; line-height: 1.35; }
-.source { padding-bottom: 48px; font-size: 1rem; color: #b9cdc4; }
+.speed { padding-block: 32px; }
 
 .block { padding-block: clamp(72px, 9vw, 128px); }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); }
-.split p { max-width: 58ch; } .split h2 + p { margin-top: 20px; }
+.split h2 + p { margin-top: 20px; }
 table { width: 100%; border-collapse: collapse; }
-tr { border-top: 2px solid var(--ink); } tr:last-child { border-bottom: 2px solid var(--ink); }
-th, td { text-align: left; padding: 13px 0; vertical-align: baseline; }
+th, td { text-align: left; padding: 8px 0; vertical-align: baseline; }
 th { width: 7.5rem; font: 400 1.25rem var(--mac); white-space: nowrap; }
 .plain { background: var(--mustard); }
 .plain .split, .split.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .plain .split { align-items: center; }
 .notes code { font-family: var(--mono); font-size: .95em; white-space: nowrap; }
-.plain img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 20px 44px #0f2a2959; }
+.plain img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .facts { padding: 0; list-style: none; display: grid; gap: 20px; }
-.facts li { max-width: 60ch; }
 .facts strong { font-weight: 700; }
 pre { margin-top: 28px; padding: 22px 24px; background: #091c1b; font: 400 1rem/1.8 var(--mono); overflow-x: auto; border-radius: 0 18px 0 0; }
-.copy { margin-top: 16px; font: 700 1rem var(--body); color: var(--ink); background: var(--mustard); border: 0; padding: 13px 22px; border-radius: 0 14px 0 0; cursor: pointer; }
+.copy { min-width: 11.5rem; margin-top: 16px; font: 700 1rem var(--body); color: var(--ink); background: var(--mustard); border: 0; padding: 13px 22px; border-radius: 0 14px 0 0; cursor: pointer; }
 .copy:hover { background: var(--cream); }
 .notes p + p { margin-top: 18px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 32px; font-size: 1rem; }
@@ -117,9 +111,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
   .bands i:nth-child(2) { inset: 17px 0 0 17px; border-top-left-radius: 93px; }
   .bands i:nth-child(3) { inset: 34px 0 0 34px; border-top-left-radius: 76px; }
   .bands i:nth-child(4) { inset: 51px 0 0 51px; border-top-left-radius: 59px; }
-  .numbers { grid-template-columns: 1fr 1fr; justify-content: stretch; }
   .cards li { left: calc(4% + var(--d) * 1.1%); right: calc(4% + var(--d) * 1.1%); height: 212px; }
-  .desk { height: 492px; }
+  .desk { height: 460px; }
 }
 @media (prefers-reduced-motion: reduce) { .cards li { transition: none; } }
 </style>
@@ -134,14 +127,11 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
       <span class="name"><img src="icon.png" width="44" height="44" alt=""> Flipdex</span>
       <a href="https://github.com/alejandro-sg/flipdex">Source on GitHub</a>
     </header>
-    <main class="grid" id="top">
+    <main class="grid">
       <div>
-        <h1>Never lose the thing you copied two copies ago.</h1>
-        <p class="lead">Flipdex keeps what you copy on your Mac in a card file. Open it, flip back, paste.</p>
-        <div class="actions">
-          <a class="button" href="#install">Install Flipdex</a>
-          <a href="https://github.com/alejandro-sg/flipdex">Read the source</a>
-        </div>
+        <h1>Clipboard history for your Mac</h1>
+        <p class="lead">Flipdex keeps what you copy in a card file, so you can flip back and paste it again.</p>
+        <a class="button" href="#install">Install Flipdex</a>
         <p class="fine">Free and open source. macOS 14 or later.</p>
       </div>
       <div class="stage">
@@ -150,17 +140,16 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
           <div class="bar">Flipdex</div>
           <div class="desk">
             <ol class="cards">
-              <li><h3><button>Flip back, paste</button></h3><p>Press ⇧⌘C anywhere. Flip to the card you want and press ↩. It pastes right where you were typing.</p></li>
-              <li><h3><button>Find it by typing</button></h3><p>Type a word, an app name, or text you saw in an image. Only matching cards stay.</p></li>
-              <li><h3><button>Text out of pictures</button></h3><p>Copy a screenshot, then press ⇧↩ to paste the words in it.</p></li>
-              <li><h3><button>Several at once</button></h3><p>Mark cards with ⇥, then paste them all together.</p></li>
+              <li><h3><button>Search</button></h3><p>Type a word, an app name, or text you saw in an image. Only matching clips stay.</p></li>
+              <li><h3><button>Paste text from an image</button></h3><p>Copy a screenshot, then press ⇧↩ to paste the words in it.</p></li>
+              <li><h3><button>Paste several clips</button></h3><p>Mark clips with ⇥, then paste them all together.</p></li>
               <li><h3><button>Paste for AI</button></h3><p>⌥↩ labels each clip with the app it came from and takes out credentials it recognizes.</p></li>
-              <li><h3><button>Pins</button></h3><p>⌘P keeps a card in the file, however much you copy after it.</p></li>
-              <li><h3><button>Agents, if you say so</button></h3><p>A read-only MCP server lets your AI agent search your clips. It stays off until you turn it on.</p></li>
+              <li><h3><button>Pin a clip</button></h3><p>⌘P keeps a clip in your history, however much you copy after it.</p></li>
+              <li><h3><button>AI agent access</button></h3><p>Turn this on in Settings to let your AI agent search your clips through a read-only MCP server.</p></li>
             </ol>
             <div class="rod"></div>
           </div>
-          <div class="foot"><button data-by="-1">↑ Back</button><span id="count" aria-live="polite"></span><button data-by="1">↓ Flip</button></div>
+          <div class="foot"><button data-by="-1">↑ Back</button><span id="count" aria-live="polite"></span><button data-by="1">↓ Next</button></div>
         </div>
       </div>
     </main>
@@ -169,64 +158,58 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
 
 <div class="dark">
   <div class="wrap">
-    <dl class="numbers">
-      <div><dt>to open, typically</dt><dd>10 ms</dd></div>
-      <div><dt>of memory after 20 openings</dt><dd>18 MB</dd></div>
-      <div><dt>to search 1,000 clips</dt><dd>1.4 ms</dd></div>
-      <div><dt>network calls and dependencies</dt><dd>0</dd></div>
-    </dl>
-    <p class="source">Measured on one Apple silicon Mac with the benchmark script in the repo. Run it on yours.</p>
+    <p class="speed">Flipdex opens in about 10 ms and uses 18 MB of memory after 20 openings, measured on one Apple silicon Mac.</p>
   </div>
 </div>
 
 <section class="block wrap split">
-  <div><h2>Your hands stay on the keyboard</h2><p>Open, search, flip, paste and delete without the mouse. You can change the shortcut that opens the card file.</p></div>
+  <div><h2>Keyboard shortcuts</h2><p>You can change ⇧⌘C in Settings.</p></div>
   <table>
-    <tr><th scope="row">⇧⌘C</th><td>Open the card file</td></tr>
-    <tr><th scope="row">↓ ↑</th><td>Flip through the cards</td></tr>
+    <tr><th scope="row">⇧⌘C</th><td>Open Flipdex from any app</td></tr>
+    <tr><th scope="row">↓ ↑</th><td>Flip through the clips</td></tr>
     <tr><th scope="row">↩</th><td>Paste</td></tr>
     <tr><th scope="row">⇧↩</th><td>Paste as plain text</td></tr>
-    <tr><th scope="row">⌘1 to ⌘9</th><td>Paste that card</td></tr>
-    <tr><th scope="row">⌘⌫</th><td>Throw a card away</td></tr>
+    <tr><th scope="row">⌘1 to ⌘9</th><td>Paste that clip</td></tr>
+    <tr><th scope="row">⌘⌫</th><td>Delete the clip</td></tr>
   </table>
 </section>
 
 <section class="plain">
   <div class="wrap block split">
     <img src="plain.png" width="1160" height="880" loading="lazy" alt="The plain list theme in dark mode: a search field above eight clips, each with its age and a colored bar.">
-    <div><h2>Not in a 1984 mood?</h2><p>Switch to the plain list in Settings. It has the same keys and follows light and dark mode.</p></div>
+    <div><h2>Plain list theme</h2><p>Choose it in Settings. The keys are the same, and it follows light and dark mode.</p></div>
   </div>
 </section>
 
 <section class="block wrap split">
-  <h2>What happens to the things you copy</h2>
+  <h2>Privacy</h2>
   <ul class="facts">
-    <li><strong>They stay on your Mac.</strong> History is one local file, and the app never goes online. The file is not encrypted.</li>
+    <li><strong>Your clips stay on your Mac.</strong> History is one local file, and the app never goes online. The file is not encrypted.</li>
     <li><strong>Hidden passwords are never saved.</strong> Flipdex skips anything a password manager marks as hidden.</li>
-    <li><strong>Things that look like credentials don't stay long.</strong> They are masked and deleted after 10 minutes, unless you pin them. This catches common formats, not every one.</li>
-    <li><strong>Agents need your say-so.</strong> If you turn agent access on, whatever an agent reads goes to the company that runs its model.</li>
+    <li><strong>Text that looks like a credential is masked.</strong> It is deleted after 10 minutes unless you pin it. Flipdex recognizes only common formats, so it can miss some.</li>
+    <li><strong>AI agents can read clips only if you allow it.</strong> Whatever an agent reads goes to the company that runs its model.</li>
   </ul>
 </section>
 
 <section class="dark" id="install">
   <div class="wrap block split wide">
     <div>
-      <h2>Build your own copy</h2>
+      <h2>Install Flipdex</h2>
       <pre tabindex="0" aria-label="Install commands"><code id="commands">git clone https://github.com/alejandro-sg/flipdex.git
 cd flipdex
 scripts/install.sh</code></pre>
-      <button class="copy">Copy the commands</button>
+      <button class="copy">Copy commands</button>
     </div>
     <div class="notes">
-      <p>There is no ready-made download. These three lines build Flipdex, put it in Applications and start it.</p>
-      <p>You need macOS 14 or later and Apple's Command Line Tools with Swift 6. If you don't have them, run <code>xcode-select --install</code> first.</p>
+      <p>There is no ready-made download. These commands build Flipdex, put it in Applications and start it.</p>
+      <p>You need Apple's Command Line Tools with Swift 6 or later. If you don't have them, run <code>xcode-select --install</code> first.</p>
       <p>The first time you paste, macOS asks for Accessibility permission. Flipdex needs it to press ⌘V for you.</p>
     </div>
   </div>
 </section>
 
 <footer class="wrap">
-  <span>Flipdex is free under the MIT License.</span>
+  <span>Flipdex is released under the MIT License.</span>
   <span>Not affiliated with Apple.</span>
 </footer>
 
@@ -252,9 +235,9 @@ deck.onkeydown = e => {
 show(0)
 const copy = document.querySelector('.copy')
 copy.onclick = async () => {
-  try { await navigator.clipboard.writeText(document.getElementById('commands').textContent); copy.textContent = 'Copied. That is one card.' }
-  catch { copy.textContent = 'Select the lines above to copy' }
-  setTimeout(() => copy.textContent = 'Copy the commands', 2500)
+  try { await navigator.clipboard.writeText(document.getElementById('commands').textContent); copy.textContent = 'Copied' }
+  catch { copy.textContent = 'Select and copy' }
+  setTimeout(() => copy.textContent = 'Copy commands', 2500)
 }
 </script>
 </body>
