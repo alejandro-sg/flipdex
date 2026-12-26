@@ -91,6 +91,10 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
     let size = contentView?.frame.size ?? Self.defaultSize
     // The classic theme draws its own square window.
     styleMask = classic ? [.nonactivatingPanel, .borderless, .resizable] : Self.glassStyle
+    // Changing the style brings these back. Esc or a click elsewhere closes the popup, so it needs none.
+    for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+      standardWindowButton(button)?.isHidden = true
+    }
     hasShadow = !classic
     search.font = classic ? Deck.geneva : .systemFont(ofSize: 18)
     search.textColor = classic ? .black : .labelColor
@@ -115,7 +119,7 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
     back.material = .popover
     back.state = .active
     contentView = back
-    search.frame = NSRect(x: 18, y: size.height - 44, width: size.width - 36, height: 26)
+    search.frame = NSRect(x: 18, y: size.height - 40, width: size.width - 36, height: 26)
     search.autoresizingMask = [.width, .minYMargin]
     for label in [info, keys] {
       label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)

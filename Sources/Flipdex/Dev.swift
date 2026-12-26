@@ -19,7 +19,7 @@ func runDevHooks(store: Store, panel: Panel, app: App) {
                                      charactersIgnoringModifiers: "", isARepeat: false, keyCode: code)!)
   }
   func shot(_ out: String, _ name: String) {
-    guard let view = panel.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+    guard let view = panel.contentView?.superview, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
     view.cacheDisplay(in: view.bounds, to: rep)
     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
   }
