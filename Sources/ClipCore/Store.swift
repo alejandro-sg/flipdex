@@ -40,8 +40,8 @@ public struct Capture {
 
 public final class Store {
   public static var directory: URL {
-    if let path = ProcessInfo.processInfo.environment["CLIPBOARD_DIR"] { return URL(fileURLWithPath: path) }
-    return URL.applicationSupportDirectory.appending(path: "Clipboard")
+    if let path = ProcessInfo.processInfo.environment["FLIPDEX_DIR"] { return URL(fileURLWithPath: path) }
+    return URL.applicationSupportDirectory.appending(path: "Flipdex")
   }
 
   private let db: OpaquePointer

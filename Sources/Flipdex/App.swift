@@ -17,7 +17,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
     }
     guard let store = openStore() else { exit(1) }
     self.store = store
-    let pasteboard = ProcessInfo.processInfo.environment["CLIPBOARD_PASTEBOARD"]
+    let pasteboard = ProcessInfo.processInfo.environment["FLIPDEX_PASTEBOARD"]
       .map { NSPasteboard(name: .init($0)) } ?? .general
     monitor = Monitor(store: store, pasteboard: pasteboard)
     panel = Panel(store: store, monitor: monitor)

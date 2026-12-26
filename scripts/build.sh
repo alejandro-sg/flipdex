@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds build/Flipdex.app. Signs with the "Clipboard Dev" certificate if it exists,
+# Builds build/Flipdex.app. Signs with the "Flipdex Dev" certificate if it exists,
 # so the Accessibility permission survives rebuilds. Otherwise signs ad hoc.
 set -eu
 cd "$(dirname "$0")/.."
@@ -14,7 +14,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>local.clipboard</string>
+  <key>CFBundleIdentifier</key><string>io.github.alejandro-sg.flipdex</string>
   <key>CFBundleName</key><string>Flipdex</string>
   <key>CFBundleExecutable</key><string>Flipdex</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -25,6 +25,6 @@ cat > "$app/Contents/Info.plist" <<'P'
   <key>LSUIElement</key><true/>
 </dict></plist>
 P
-if security find-identity -p codesigning | grep -q '"Clipboard Dev"'; then id="Clipboard Dev"; else id=-; fi
+if security find-identity -p codesigning | grep -q '"Flipdex Dev"'; then id="Flipdex Dev"; else id=-; fi
 codesign --force --options runtime --sign "$id" "$app"
 echo "$app (signed: $id)"

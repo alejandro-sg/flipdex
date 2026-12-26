@@ -6,13 +6,13 @@ macOS clipboard history. Lean is the main feature: no dependencies, and measure 
 - `Sources/Flipdex`: the app. One binary: no argument runs the app, `mcp` the agent server, `image` imports one image.
 - Image work stays in the `image` helper. In the app it left 40 to 70 MB behind.
 - Plain AppKit only. SwiftData needs full Xcode; this builds with Command Line Tools.
-- For manual tests set `CLIPBOARD_DIR` and `CLIPBOARD_PASTEBOARD`, so your real history and clipboard stay untouched.
+- For manual tests set `FLIPDEX_DIR` and `FLIPDEX_PASTEBOARD`, so your real history and clipboard stay untouched.
 - Agents must never receive clips with `secret=1`, or anything while agent access is off. Tests cover both.
 - Settings a helper process needs live in the history database (`Store`). The rest are user defaults (`Prefs`).
 - The settings window is built when opened and released when closed.
 - Two themes: `Deck` draws the classic card file, `Row` and the table draw the plain list. `Panel` owns the keys for both.
 - `Deck` draws at 1 pixel per point with no antialiasing, then scales up. Keep coordinates whole and pass text through
   `Pixels.snap`. Text is cached in `stamps`, because drawing it on every frame of a flip took 13 ms.
-- The app is called Flipdex. The bundle id `local.clipboard`, the `Clipboard` data folder and the `Clipboard Dev` certificate keep the old name on purpose: changing the id or certificate loses the Accessibility permission, changing the folder loses the history.
+- The bundle id is `io.github.alejandro-sg.flipdex` and the certificate is `Flipdex Dev`. Changing either loses the Accessibility permission. Until December 2026 they were `local.clipboard` and `Clipboard Dev`, with history in a `Clipboard` folder; `install.sh` moves that history over.
 - Keys are listed in `README.md` and `docs/index.html`. When you change one in the code, change both.
 - `docs/` is the website, served by GitHub Pages from `main`. One HTML file, no build step, no trackers or web fonts. Its numbers come from `scripts/bench.sh`, and its screenshots use made-up clips.

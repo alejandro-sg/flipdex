@@ -12,7 +12,7 @@ Being lean is the main feature: run the bench after changes, and add no third-pa
 
 ## Never test with your real history
 
-For manual tests, set `CLIPBOARD_DIR` to an empty folder and `CLIPBOARD_PASTEBOARD` to a test name. Your real history
+For manual tests, set `FLIPDEX_DIR` to an empty folder and `FLIPDEX_PASTEBOARD` to a test name. Your real history
 and clipboard then stay untouched.
 
 ## Reporting problems

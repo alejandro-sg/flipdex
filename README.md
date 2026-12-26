@@ -31,7 +31,7 @@ To paste for you, Flipdex sends `⌘V` to the app you are using. macOS only allo
 and asks for it the first time. Without it, copying still works and you paste by hand.
 
 By default the build is signed ad hoc, so every rebuild loses the permission. To keep it, create a self-signed code signing
-certificate named `Clipboard Dev`, which `build.sh` then uses. To give the app to other people, sign it with an Apple
+certificate named `Flipdex Dev`, which `build.sh` then uses. To give the app to other people, sign it with an Apple
 Developer ID and notarize it.
 
 ## Uninstall
@@ -39,7 +39,7 @@ Developer ID and notarize it.
 1. If you turned on **Open at login**, turn it off in Settings.
 2. Quit the app.
 3. Delete `/Applications/Flipdex.app`.
-4. Delete `~/Library/Application Support/Clipboard`. This erases your history.
+4. Delete `~/Library/Application Support/Flipdex`. This erases your history.
 
 ## Develop
 
@@ -77,7 +77,7 @@ Whatever an agent reads goes to that agent's model provider.
 
 ## Privacy
 
-- History is a local, unencrypted SQLite file in `~/Library/Application Support/Clipboard`. The app makes no network calls.
+- History is a local, unencrypted SQLite file in `~/Library/Application Support/Flipdex`. The app makes no network calls.
 - Clips that password managers mark as hidden are never recorded.
 - Text that looks like a credential is masked, kept from agents, and deleted after 10 minutes unless pinned. You can
   change the time. This matches common formats only, so don't rely on it to catch everything.

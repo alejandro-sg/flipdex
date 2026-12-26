@@ -14,8 +14,8 @@ import ClipCore
 
 /// Settings only the app needs. Those shared with helper processes are in Store.
 enum Prefs {
-  static let defaults = ProcessInfo.processInfo.environment["CLIPBOARD_DIR"] == nil
-    ? UserDefaults.standard : UserDefaults(suiteName: "local.clipboard.dev")!
+  static let defaults = ProcessInfo.processInfo.environment["FLIPDEX_DIR"] == nil
+    ? UserDefaults.standard : UserDefaults(suiteName: "io.github.alejandro-sg.flipdex.dev")!
   static var onChange: () -> Void = {}
 
   enum Theme: String { case classic, plain }

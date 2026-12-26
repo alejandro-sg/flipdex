@@ -5,11 +5,11 @@ import ClipCore
 /// Built only by scripts/bench.sh, never into the app. Times the popup and saves pictures of it.
 func runDevHooks(store: Store, panel: Panel, app: App) {
   let env = ProcessInfo.processInfo.environment
-  if env["CLIPBOARD_SETTINGS"] != nil {  // open settings for four seconds, then close
+  if env["FLIPDEX_SETTINGS"] != nil {  // open settings for four seconds, then close
     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { app.showSettings() }
     DispatchQueue.main.asyncAfter(deadline: .now() + 5) { NSApp.windows.first { $0 is SettingsWindow }?.performClose(nil) }
   }
-  guard env["CLIPBOARD_BENCH"] != nil else { return }
+  guard env["FLIPDEX_BENCH"] != nil else { return }
   func ms(_ work: () -> Void) -> Double {
     let start = CACurrentMediaTime(); work(); return (CACurrentMediaTime() - start) * 1000
   }
@@ -33,9 +33,9 @@ func runDevHooks(store: Store, panel: Panel, app: App) {
     print(String(format: "search 1000 clips: %.1f ms", ms { _ = try? store.clips(matching: "deploy zebra") }))
     panel.open()
     key(48); key(125); key(48); key(36, .command)  // mark two, copy without pasting
-    let copied = NSPasteboard(name: .init(env["CLIPBOARD_PASTEBOARD"]!)).string(forType: .string) ?? ""
+    let copied = NSPasteboard(name: .init(env["FLIPDEX_PASTEBOARD"]!)).string(forType: .string) ?? ""
     print("copy two marked clips: \(copied.split(separator: "\n").count == 2 && !panel.isVisible ? "ok" : "FAILED")")
-    guard let out = env["CLIPBOARD_SHOTS"] else { print("done"); fflush(stdout); return }
+    guard let out = env["FLIPDEX_SHOTS"] else { print("done"); fflush(stdout); return }
     for (name, look, theme) in [("classic", NSAppearance.Name.darkAqua, "classic"),
                                 ("plain-dark", .darkAqua, "plain"), ("plain-light", .aqua, "plain")] {
       Prefs.theme = theme
