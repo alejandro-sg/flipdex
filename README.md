@@ -51,7 +51,8 @@ scripts/bench.sh      # popup speed, idle memory, idle CPU
 
 ## Keys
 
-`⇧⌘C` opens the popup. Change it in Settings (`⌘,` in the popup).
+`⇧⌘C` opens the popup. Some apps use the same keys, such as browser developer tools. To change it, press `⌘,` in the popup
+and click the shortcut next to **Open history**.
 
 | Key | Does |
 |---|---|
@@ -68,8 +69,8 @@ Settings can make `↩` copy instead of paste, or strip formatting. `⌘↩` and
 
 ## AI agents
 
-`Flipdex mcp` is a read-only MCP server over stdio with two tools, `search_clips` and `get_clip`. It returns images
-too. It refuses every call until you turn on **Let AI Agents Read History** in the menu
+`/Applications/Flipdex.app/Contents/MacOS/Flipdex mcp` is a read-only MCP server over stdio with two tools, `search_clips`
+and `get_clip`. It returns images too. It refuses every call until you turn on **Let AI Agents Read History** in the menu
 or Settings. **Settings > AI > Copy MCP Configuration** gives you the JSON for your agent.
 
 Whatever an agent reads goes to that agent's model provider.
