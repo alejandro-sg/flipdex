@@ -84,10 +84,6 @@ Whatever an agent reads goes to that agent's model provider.
 - Keeps 1,000 clips or 500 MB by default, whichever comes first. Pins are extra.
 - If the history file is damaged, the app offers to start empty and keeps the old file.
 
-## Credits
-
-Inspired by [Maccy](https://github.com/p0deje/Maccy).
-
 ## License
 
 [MIT](LICENSE)
