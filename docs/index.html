@@ -3,22 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flipdex: clipboard history for macOS</title>
-<meta name="description" content="A small, fast clipboard history for macOS that looks like a card file on a 1984 Macintosh. Free and open source.">
-<meta property="og:title" content="Flipdex">
-<meta property="og:description" content="Clipboard history for macOS, kept in a card file.">
+<title>Flipdex: free clipboard history manager for Mac</title>
+<meta name="description" content="Flipdex is a small, fast clipboard manager for macOS that looks like a card file on a 1984 Macintosh. Search, pin and paste what you copied. Free and open source.">
+<meta name="author" content="Alejandro Sierra">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:title" content="Flipdex: free clipboard history manager for Mac">
+<meta property="og:description" content="Flipdex is a small, fast clipboard manager for macOS that looks like a card file on a 1984 Macintosh. Search, pin and paste what you copied. Free and open source.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Flipdex">
 <meta property="og:url" content="https://alejandrosierra.com/flipdex">
-<meta property="og:image" content="https://alejandrosierra.com/flipdex/flipdex.png">
+<meta property="og:image" content="https://alejandrosierra.com/flipdex/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Flipdex page: Clipboard history for your Mac, beside a black and white card file.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbf1dc">
+<meta name="theme-color" content="#fbf1dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1f1e" media="(prefers-color-scheme: dark)">
+<!-- The page has its own dark theme, so dark mode extensions should leave it alone. -->
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <link rel="icon" href="/flipdex/icon.png">
 <link rel="canonical" href="https://alejandrosierra.com/flipdex">
 <!-- GitHub Pages hosts this file; alejandrosierra.com/flipdex shows it. Old links go there. -->
 <script>if (location.hostname === 'alejandro-sg.github.io') location.replace('https://alejandrosierra.com/flipdex' + location.hash)</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Flipdex",
+ "url": "https://alejandrosierra.com/flipdex",
+ "description": "Flipdex is a small, fast clipboard manager for macOS that looks like a card file on a 1984 Macintosh. Search, pin and paste what you copied. Free and open source.",
+ "image": "https://alejandrosierra.com/flipdex/card.png",
+ "screenshot": "https://alejandrosierra.com/flipdex/flipdex.png",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "macOS 14 or later",
+ "isAccessibleForFree": true,
+ "license": "https://opensource.org/license/mit",
+ "sameAs": "https://github.com/alejandro-sg/flipdex",
+ "featureList": [
+  "Search clipboard history, including text in images",
+  "Paste several clips at once",
+  "Pin clips",
+  "Paste for AI with recognized credentials removed",
+  "Read-only MCP server for AI agents"
+ ],
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "author": {
+  "@type": "Person",
+  "@id": "https://alejandrosierra.com/#person",
+  "name": "Alejandro Sierra",
+  "url": "https://alejandrosierra.com"
+ }
+}
+</script>
 <style>
 /* Colors come from the app icon. Fonts all ship with macOS, so the page downloads none. */
+/* Colors with a role, such as --page, change in the dark theme below. The six named ones don't. */
 :root {
+  color-scheme: light dark;
+  --page: var(--cream); --text: var(--ink); --deep: var(--ink); --panel: var(--mustard); --focus: var(--rust); --last: var(--teal);
+  --action: var(--ink); --on-action: var(--cream); --action-hover: var(--rust);
+  --face: #fff; --line: #000; --dither: #000; --shadow: #000;
   --cream: #fbf1dc; --ink: #0f2a29; --teal: #23605c;
   --rust: #c2412d; --orange: #e9752f; --mustard: #f2b33d;
   --display: Futura, "Century Gothic", "Avenir Next", system-ui, sans-serif;
@@ -28,10 +77,17 @@
   --gutter: clamp(20px, 5vw, 72px);
   --flip: cubic-bezier(.16, .84, .3, 1);
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b1f1e; --text: var(--cream); --deep: #143835; --panel: var(--teal); --focus: var(--mustard); --last: #3d8f88;
+    --action: var(--mustard); --on-action: var(--ink); --action-hover: var(--cream);
+    --face: #0a1413; --line: var(--cream); --dither: #51605a; --shadow: #000;
+  }
+}
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--cream); color: var(--ink); font: 500 1.125rem/1.55 var(--body); -webkit-text-size-adjust: 100%; }
+body { background: var(--page); color: var(--text); font: 500 1.125rem/1.55 var(--body); -webkit-text-size-adjust: 100%; }
 a { color: inherit; text-underline-offset: .2em; }
-:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .dark :focus-visible { outline-color: var(--mustard); }
 h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 5.4vw, 4.9rem); }
@@ -45,8 +101,8 @@ header a { padding-block: 8px; }
 .hero { position: relative; overflow: hidden; }
 .hero .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); }
 .lead { margin-block: 24px 32px; font-size: 1.25rem; }
-.button { display: inline-block; background: var(--ink); color: var(--cream); font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: 0 14px 0 0; }
-.button:hover { background: var(--rust); }
+.button { display: inline-block; background: var(--action); color: var(--on-action); font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: 0 14px 0 0; }
+.button:hover { background: var(--action-hover); }
 .fine { margin-top: 20px; font-size: 1rem; }
 
 /* The icon's four bent cards, run up to the edge of the page. */
@@ -56,35 +112,35 @@ header a { padding-block: 8px; }
 .bands i:nth-child(1) { --c: var(--rust); }
 .bands i:nth-child(2) { --c: var(--orange); inset: 29px 0 0 29px; border-top-left-radius: 161px; }
 .bands i:nth-child(3) { --c: var(--mustard); inset: 58px 0 0 58px; border-top-left-radius: 132px; }
-.bands i:nth-child(4) { --c: var(--teal); inset: 87px 0 0 87px; border-top-left-radius: 103px; }
+.bands i:nth-child(4) { --c: var(--last); inset: 87px 0 0 87px; border-top-left-radius: 103px; }
 
 /* The card file */
-.mac { position: relative; margin-top: 56px; background: #fff; color: #000; border: 2px solid #000; box-shadow: 4px 4px 0 #000; font: 400 1rem/1.5 var(--mac); -webkit-font-smoothing: none; }
-.bar { display: flex; align-items: center; height: 34px; border-bottom: 2px solid #000; padding-inline: 6px; gap: 8px; }
-.bar::before, .bar::after { content: ""; flex: 1; height: 22px; background: repeating-linear-gradient(#000 0 2px, #fff 2px 4px); }
+.mac { position: relative; margin-top: 56px; background: var(--face); color: var(--line); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); font: 400 1rem/1.5 var(--mac); -webkit-font-smoothing: none; }
+.bar { display: flex; align-items: center; height: 34px; border-bottom: 2px solid var(--line); padding-inline: 6px; gap: 8px; }
+.bar::before, .bar::after { content: ""; flex: 1; height: 22px; background: repeating-linear-gradient(var(--line) 0 2px, var(--face) 2px 4px); }
 .desk { position: relative; height: 444px; overflow: hidden; perspective: 1100px;
-  background: conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0 / 4px 4px; }
+  background: conic-gradient(var(--dither) 25%, var(--face) 0 50%, var(--dither) 0 75%, var(--face) 0) 0 0 / 4px 4px; }
 .cards { list-style: none; padding: 0; }
 .cards li { position: absolute; left: calc(7% + var(--d) * 1.1%); right: calc(7% + var(--d) * 1.1%); bottom: calc(46px + var(--d) * 32px); height: 196px;
-  background: #fff; border: 2px solid #000; border-radius: 6px; z-index: calc(20 - var(--d)); transform-origin: 50% 108%;
+  background: var(--face); border: 2px solid var(--line); border-radius: 6px; z-index: calc(20 - var(--d)); transform-origin: 50% 108%;
   transition: transform .5s var(--flip), bottom .5s var(--flip), left .5s var(--flip), right .5s var(--flip), visibility 0s .5s; }
 .cards li.down { transform: rotateX(-104deg); visibility: hidden; z-index: 30; }
 .cards li:not(.down) { transition-delay: 0s; }
 .cards h3 { font: inherit; }
 .cards h3 button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 2px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cards h3 button:focus-visible { outline: 3px solid var(--rust); outline-offset: -3px; }
-.cards .front h3 { background: #000; color: #fff; }
-.cards p { height: 162px; padding: 6px 16px; line-height: 28px; background: repeating-linear-gradient(90deg, #fff 0 2px, #fff0 2px 4px), repeating-linear-gradient(#fff 0 26px, #000 26px 28px) 0 6px; }
+.cards h3 button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.cards .front h3 { background: var(--line); color: var(--face); }
+.cards p { height: 162px; padding: 6px 16px; line-height: 28px; background: repeating-linear-gradient(90deg, var(--face) 0 2px, transparent 2px 4px), repeating-linear-gradient(var(--face) 0 26px, var(--line) 26px 28px) 0 6px; }
 .cards li:not(.front) p { visibility: hidden; }
-.rod { position: absolute; z-index: 40; inset: auto 0 22px; height: 8px; background: #fff; border-block: 2px solid #000; pointer-events: none; }
-.rod::before, .rod::after { content: ""; position: absolute; bottom: -6px; width: 12px; height: 38px; background: #fff; border: 2px solid #000; border-radius: 6px; }
+.rod { position: absolute; z-index: 40; inset: auto 0 22px; height: 8px; background: var(--face); border-block: 2px solid var(--line); pointer-events: none; }
+.rod::before, .rod::after { content: ""; position: absolute; bottom: -6px; width: 12px; height: 38px; background: var(--face); border: 2px solid var(--line); border-radius: 6px; }
 .rod::before { left: 36%; } .rod::after { right: 36%; }
-.foot { display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #000; padding: 6px 8px; gap: 10px; }
-.foot button { width: 7rem; font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 8px; padding: 6px 16px; min-height: 44px; cursor: pointer; }
+.foot { display: flex; align-items: center; justify-content: space-between; border-top: 2px solid var(--line); padding: 6px 8px; gap: 10px; }
+.foot button { width: 7rem; font: inherit; color: var(--line); background: var(--face); border: 2px solid var(--line); border-radius: 8px; padding: 6px 16px; min-height: 44px; cursor: pointer; }
 .foot span { white-space: nowrap; }
-.foot button:active { background: #000; color: #fff; }
+.foot button:active { background: var(--line); color: var(--face); }
 
-.dark { background: var(--ink); color: var(--cream); position: relative; z-index: 1; }
+.dark { background: var(--deep); color: var(--cream); position: relative; z-index: 1; }
 .speed { padding-block: 32px; }
 
 .block { padding-block: clamp(72px, 9vw, 128px); }
@@ -93,7 +149,7 @@ header a { padding-block: 8px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 0; vertical-align: baseline; }
 th { width: 7.5rem; font: 400 1.25rem var(--mac); white-space: nowrap; }
-.plain { background: var(--mustard); }
+.plain { background: var(--panel); }
 .plain .split, .split.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .plain .split { align-items: center; }
 .notes code { font-family: var(--mono); font-size: .95em; white-space: nowrap; }
@@ -211,6 +267,7 @@ scripts/install.sh</code></pre>
 </section>
 
 <footer class="wrap">
+  <span>Made by <a href="https://alejandrosierra.com">Alejandro Sierra</a></span>
   <span>Flipdex is released under the MIT License.</span>
   <span>Not affiliated with Apple.</span>
 </footer>
