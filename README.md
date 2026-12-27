@@ -2,7 +2,7 @@
 
 A small, fast clipboard history for macOS, drawn as a card file. Swift and AppKit, no dependencies.
 
-[Website](https://alejandro-sg.github.io/flipdex/)
+[Website](https://alejandrosierra.com/flipdex)
 
 ![Flipdex showing clips as a card file](docs/flipdex.png)
 
