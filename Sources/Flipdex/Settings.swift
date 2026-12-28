@@ -50,12 +50,16 @@ final class SettingsWindow: NSWindow {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
       })
     }
+    weak var login: Check?
+    let loginCheck = Check("Open at login", SMAppService.mainApp.status == .enabled) { on in
+      do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch {
+        login?.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        NSAlert(error: error).runModal()
+      }
+    }
+    login = loginCheck
     return form([
-      ("Startup:", [Check("Open at login", SMAppService.mainApp.status == .enabled) { on in
-        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch {
-          NSAlert(error: error).runModal()
-        }
-      }]),
+      ("Startup:", [loginCheck]),
       ("Open history:", [recorder, note("Click, then press the keys you want.")]),
       ("Return key:", [
         Choice([("Pastes into the app you're using", true), ("Only copies", false)], Prefs.pasteOnReturn, label: "Return key") {
@@ -100,16 +104,16 @@ final class SettingsWindow: NSWindow {
     return form([
       ("Record:", [kind("Text", .text), kind("Images", .image), kind("Files", .file)]),
       ("Keep up to:", [
-        Choice([100, 200, 500, 1000, 5000, 10000].map { ("\($0.formatted()) clips", $0) }, store.maxClips, label: "Number of clips") { [self] in
-          store.maxClips = $0; trim()
+        Choice([100, 200, 500, 1000, 5000, 10000].map { ("\($0.formatted()) clips", $0) }, store.maxClips, label: "Number of clips") { [weak self] in
+          self?.store.maxClips = $0; self?.trim()
         },
-        Choice([(100, "100 MB"), (500, "500 MB"), (1000, "1 GB"), (5000, "5 GB")].map { ($1, $0) }, store.maxMegabytes, label: "Disk space") { [self] in
-          store.maxMegabytes = $0; trim()
+        Choice([(100, "100 MB"), (500, "500 MB"), (1000, "1 GB"), (5000, "5 GB")].map { ($1, $0) }, store.maxMegabytes, label: "Disk space") { [weak self] in
+          self?.store.maxMegabytes = $0; self?.trim()
         },
       ]),
       ("Delete after:", [
-        Choice([("Never", 0), ("1 day", 1), ("1 week", 7), ("1 month", 30), ("1 year", 365)], store.maxAgeDays, label: "Delete after") { [self] in
-          store.maxAgeDays = $0; trim()
+        Choice([("Never", 0), ("1 day", 1), ("1 week", 7), ("1 month", 30), ("1 year", 365)], store.maxAgeDays, label: "Delete after") { [weak self] in
+          self?.store.maxAgeDays = $0; self?.trim()
         },
         note("Limits apply right away and never remove pinned clips."),
       ]),
@@ -119,7 +123,7 @@ final class SettingsWindow: NSWindow {
         Check("Clear history when quitting", Prefs.clearOnQuit) { Prefs.clearOnQuit = $0 },
         Check("Also clear what's on the clipboard now", Prefs.clearPasteboardToo) { Prefs.clearPasteboardToo = $0 },
       ]),
-      ("On disk:", [diskUse, Push("Clear History…") { [self] in app.clear(); updateDiskUse() }]),
+      ("On disk:", [diskUse, Push("Clear History…") { [weak self] in self?.app.clear(); self?.updateDiskUse() }]),
     ])
   }
 
@@ -130,8 +134,9 @@ final class SettingsWindow: NSWindow {
     return form([
       ("Passwords and keys:", [
         Choice([("Never save", 0), ("Delete after 1 minute", 1), ("Delete after 10 minutes", 10), ("Delete after 1 hour", 60),
-                ("Keep like other clips", -1)], store.secretMinutes, label: "Passwords and keys") { [store] in
-          store.secretMinutes = $0
+                ("Keep like other clips", -1)], store.secretMinutes, label: "Passwords and keys") { [weak self] in
+          self?.store.secretMinutes = $0
+          if $0 >= 0 { self?.trim() }
         },
         note("Catches common formats only. They are always masked in the list and hidden from AI agents."),
       ]),

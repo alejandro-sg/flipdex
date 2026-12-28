@@ -52,11 +52,14 @@ public final class Store {
   public init(directory: URL = Store.directory) throws {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
                                             attributes: [.posixPermissions: 0o700])
+    try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
+    let file = directory.appending(path: "history.sqlite")
     var handle: OpaquePointer?
-    guard sqlite3_open(directory.appending(path: "history.sqlite").path, &handle) == SQLITE_OK, let handle else {
+    guard sqlite3_open(file.path, &handle) == SQLITE_OK, let handle else {
       sqlite3_close_v2(handle)
       throw Failure(message: "cannot open history database")
     }
+    try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
     db = handle
     sqlite3_busy_timeout(db, 2000)
     // text and ocr come last so listing rows never reads their overflow pages.
@@ -105,18 +108,25 @@ public final class Store {
     let secret = Secrets.found(in: capture.text)
     if secret, secretMinutes == 0 { return nil }
     // Redact before cutting, so a cut cannot leave half a secret unrecognised.
-    let preview = String((secret ? Secrets.redact(capture.preview) : capture.preview).prefix(600))
+    let rawPreview = capture.kind == .image && !capture.text.isEmpty ? capture.text : capture.preview
+    let preview = String((secret ? Secrets.redact(rawPreview) : rawPreview).prefix(600))
+    let ocr = capture.kind == .image ? capture.text : ""
+    let text = capture.kind == .image ? "" : capture.text
     let size = capture.text.utf8.count + capture.contents.reduce(0) { $0 + $1.data.count }
 
     try exec("BEGIN IMMEDIATE")
     do {
       let id = try rows("""
-        INSERT INTO clips(hash, kind, app, bundle, used, secret, chars, size, preview, text)
-        VALUES(?,?,?,?,?,?,?,?,?,?)
-        ON CONFLICT(hash) DO UPDATE SET used=excluded.used, app=excluded.app, bundle=excluded.bundle
+        INSERT INTO clips(hash, kind, app, bundle, used, secret, chars, size, preview, ocr, text)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(hash) DO UPDATE SET used=excluded.used, app=excluded.app, bundle=excluded.bundle,
+          ocr=CASE WHEN clips.ocr='' THEN excluded.ocr ELSE clips.ocr END,
+          chars=CASE WHEN clips.ocr='' AND excluded.ocr<>'' THEN excluded.chars ELSE clips.chars END,
+          secret=CASE WHEN clips.ocr='' AND excluded.ocr<>'' THEN excluded.secret ELSE clips.secret END,
+          preview=CASE WHEN clips.ocr='' AND excluded.ocr<>'' THEN excluded.preview ELSE clips.preview END
         RETURNING id
         """, [Data(hasher.finalize()), capture.kind.rawValue, capture.app, capture.bundleID,
-              now.timeIntervalSince1970, secret, capture.text.count, size, preview, capture.text]) { $0.int(0) }[0]
+              now.timeIntervalSince1970, secret, capture.text.count, size, preview, ocr, text]) { $0.int(0) }[0]
       try exec("DELETE FROM contents WHERE clip=?", [id])
       for item in capture.contents {
         try exec("INSERT INTO contents VALUES(?,?,?)", [id, item.type, item.data])
@@ -302,7 +312,12 @@ public final class Store {
     for (index, value) in values.enumerated() {
       let i = Int32(index + 1)
       switch value {
-      case let v as Data: _ = v.withUnsafeBytes { sqlite3_bind_blob(stmt, i, $0.baseAddress, Int32($0.count), copy) }
+      case let v as Data:
+        if v.isEmpty {
+          sqlite3_bind_zeroblob(stmt, i, 0)
+        } else {
+          _ = v.withUnsafeBytes { sqlite3_bind_blob(stmt, i, $0.baseAddress, Int32($0.count), copy) }
+        }
       case let v as String: sqlite3_bind_text(stmt, i, v, -1, copy)
       case let v as Bool: sqlite3_bind_int64(stmt, i, v ? 1 : 0)
       case let v as Int: sqlite3_bind_int64(stmt, i, Int64(v))

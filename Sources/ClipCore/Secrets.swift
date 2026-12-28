@@ -4,7 +4,7 @@ import Foundation
 public enum Secrets {
   // Where a pattern has a capture group, only that group is the secret.
   private static let patterns: [NSRegularExpression] = [
-    #"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|\z)"#,
+    #"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\z)"#,
     #"\bsk-[A-Za-z0-9_-]{20,}"#,
     #"\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}"#,
     #"\bgh[pousr]_[A-Za-z0-9]{36,}"#,
@@ -14,6 +14,7 @@ public enum Secrets {
     #"\bAIza[A-Za-z0-9_-]{35}"#,
     #"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+"#,
     #"://[^\s:/@]+:((?!\[redacted\])[^\s/@]+)@"#,
+    #"(?i)\bAuthorization:\s*Bearer\s+((?!\[redacted\])\S{16,})"#,
     #"(?i)(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[:=]\s*["']?((?=[^\s"']*[0-9])(?=[^\s"']*[a-z])[^\s"'(){}<>;,]{12,})"#,
   ].map { try! NSRegularExpression(pattern: $0) }
 

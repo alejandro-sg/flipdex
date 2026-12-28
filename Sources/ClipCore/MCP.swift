@@ -74,7 +74,7 @@ public struct MCP {
       }
       return [["type": "text", "text": String(decoding: encode(list), as: UTF8.self)]]
     case "get_clip":
-      guard let id = (args["id"] as? NSNumber)?.int64Value, let clip = try store.agentClip(id) else {
+      guard let id = Self.integer(args["id"]), let clip = try store.agentClip(id) else {
         throw Store.Failure(message: "No clip with that id.")
       }
       let text = try store.text(id)
@@ -84,6 +84,11 @@ public struct MCP {
       return text.isEmpty ? [image] : [image, ["type": "text", "text": text]]
     default: throw Store.Failure(message: "Unknown tool.")
     }
+  }
+
+  private static func integer(_ value: Any?) -> Int64? {
+    guard let num = value as? NSNumber, CFGetTypeID(num) != CFBooleanGetTypeID(), !CFNumberIsFloatType(num) else { return nil }
+    return num.int64Value
   }
 
   private func encode(_ value: Any) -> Data {

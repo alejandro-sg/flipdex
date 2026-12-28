@@ -216,7 +216,7 @@ final class Deck: NSView {
     let keys = text(footer.right), info = text(footer.left)
     let left = width - 14 - keys.size().width.rounded(.up)
     keys.draw(at: NSPoint(x: left, y: height - 19))
-    info.draw(with: NSRect(x: 14, y: height - 19, width: left - 30, height: 17), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+    info.draw(with: NSRect(x: 14, y: height - 19, width: max(0, left - 30), height: 17), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
   }
 
   private func drawCards() {

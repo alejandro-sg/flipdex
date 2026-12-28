@@ -12,12 +12,13 @@ case "image":
   // The count proves this is still the image that was seen, not something copied since.
   guard let type = pasteboard.availableType(from: [.png, .tiff]), let data = pasteboard.data(forType: type),
         String(pasteboard.changeCount) == args[1],
-        let capture = Images.capture(data, app: args[2], bundleID: args[3]) else { exit(1) }
+        var capture = Images.capture(data, app: args[2], bundleID: args[3]) else { exit(1) }
   let store = try Store()
-  guard let id = try store.add(capture) else { exit(0) }
-  if store.readsImages, try store.text(id).isEmpty {
-    try store.setOCR(id, try Images.recognizeText(capture.contents[0].data))
+  if store.readsImages, let ocr = try? Images.recognizeText(capture.contents[0].data), !ocr.isEmpty {
+    capture.text = ocr
+    capture.preview = ocr
   }
+  _ = try store.add(capture)
 default:
   let app = NSApplication.shared
   let delegate = App()

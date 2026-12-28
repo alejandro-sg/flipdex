@@ -14,6 +14,7 @@ final class Monitor {
   private var timer: Timer?
   private var lastExpiry = Date.distantPast
   private let work = DispatchQueue(label: "capture", qos: .utility)
+  private let images = DispatchQueue(label: "image", qos: .utility)
 
   // Markers apps use to say "don't record this". See nspasteboard.org.
   private static let ignored: Set<String> = [
@@ -59,7 +60,7 @@ final class Monitor {
       guard rules.allow(.text, from: bundleID), text.utf8.count < 5_000_000, text.contains(where: { !$0.isWhitespace }) else { return }
       var contents = [(type: NSPasteboard.PasteboardType.string.rawValue, data: Data(text.utf8))]
       for type in [NSPasteboard.PasteboardType.rtf, .html] {
-        if let data = pasteboard.data(forType: type), data.count < 1_000_000 { contents.append((type.rawValue, data)) }
+        if let data = pasteboard.data(forType: type), !data.isEmpty, data.count < 1_000_000 { contents.append((type.rawValue, data)) }
       }
       save { [rules] in
         guard rules.allow(text) else { return nil }
@@ -83,12 +84,20 @@ final class Monitor {
   /// A copied screenshot can hold tens of megabytes, which AppKit and Vision then keep around.
   /// A helper process reads it instead and gives all of that back when it exits.
   private func importImage(app: String, bundleID: String) {
-    let process = Process()
-    process.executableURL = Bundle.main.executableURL
-    process.arguments = ["image", pasteboard.name.rawValue, String(lastCount), app, bundleID]
-    process.qualityOfService = .utility
-    process.terminationHandler = { [weak self] _ in DispatchQueue.main.async { self?.onChange() } }
-    do { try process.run() } catch { NSLog("Flipdex: could not save image: \(error)") }
+    let count = String(lastCount), name = pasteboard.name.rawValue
+    images.async { [weak self] in
+      let process = Process()
+      process.executableURL = Bundle.main.executableURL
+      process.arguments = ["image", name, count, app, bundleID]
+      process.qualityOfService = .utility
+      do {
+        try process.run()
+        process.waitUntilExit()
+      } catch {
+        NSLog("Flipdex: could not save image: \(error)")
+      }
+      DispatchQueue.main.async { self?.onChange() }
+    }
   }
 
   // MARK: Writing

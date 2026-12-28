@@ -105,7 +105,7 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
       deck.thumb = { [weak self] in self?.thumb($0.id) }
       deck.onPick = { [weak self] in self?.select($0) }
       deck.onSpin = { [weak self] in self?.move($0) }
-      deck.onUse = { [weak self] in self.map { $0.use($0.usual) } }
+      deck.onUse = { [weak self] in self?.use(.usual) }
       deck.onClose = { [weak self] in self?.close() }
       contentView = deck
       search.frame = NSRect(x: Deck.searchLeft, y: 27, width: size.width - Deck.searchLeft - 20, height: 17)
@@ -126,11 +126,19 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
       label.textColor = .secondaryLabelColor
       label.lineBreakMode = .byTruncatingTail
     }
-    info.frame = NSRect(x: 18, y: 8, width: 220, height: 16)
-    keys.frame = NSRect(x: 240, y: 8, width: size.width - 258, height: 16)
+    info.translatesAutoresizingMaskIntoConstraints = false
+    keys.translatesAutoresizingMaskIntoConstraints = false
     keys.alignment = .right
-    keys.autoresizingMask = [.width]
+    keys.setContentCompressionResistancePriority(.required, for: .horizontal)
+    info.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     [search, info, keys].forEach(back.addSubview)
+    NSLayoutConstraint.activate([
+      info.leadingAnchor.constraint(equalTo: back.leadingAnchor, constant: 18),
+      info.bottomAnchor.constraint(equalTo: back.bottomAnchor, constant: -8),
+      keys.trailingAnchor.constraint(equalTo: back.trailingAnchor, constant: -18),
+      keys.bottomAnchor.constraint(equalTo: back.bottomAnchor, constant: -8),
+      info.trailingAnchor.constraint(lessThanOrEqualTo: keys.leadingAnchor, constant: -12),
+    ])
     addTable(to: back)
   }
 
@@ -328,9 +336,10 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
     let chars = chosen.reduce(0) { $0 + $1.chars }
     info.stringValue = [count, chars > 0 ? Context.tokens(chars: chars) : ""].filter { !$0.isEmpty }.joined(separator: "  ·  ")
     keys.isHidden = !Prefs.showHints
-    keys.stringValue = [Prefs.pasteOnReturn ? "↩ paste" : "↩ copy", Prefs.plainByDefault ? "⇧↩ formatted" : "⇧↩ plain",
-                        "⌥↩ for AI", "⇥ mark"].joined(separator: "   ")
-    deck?.footer = (info.stringValue, Prefs.showHints ? keys.stringValue : "")
+    let hints = [Prefs.pasteOnReturn ? "↩ paste" : "↩ copy", Prefs.plainByDefault ? "⇧↩ formatted" : "⇧↩ plain",
+                 "⌥↩ for AI", "⇥ mark"].joined(separator: "   ")
+    keys.stringValue = Prefs.showHints ? hints : ""
+    deck?.footer = (info.stringValue, Prefs.showHints ? hints : "")
   }
 
   // MARK: Keys
@@ -360,17 +369,17 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
     case (kVK_PageDown, []): move(8)
     case (kVK_PageUp, []): move(-8)
     case (kVK_Tab, []): toggleMark()
-    case (kVK_Return, []), (kVK_ANSI_KeypadEnter, []): use(usual)
-    case (kVK_Return, .shift): use(usual == .plain ? .normal : .plain)
-    case (kVK_Return, .option): use(.context)
-    case (kVK_Return, .command): use(usual, paste: !Prefs.pasteOnReturn)
+    case (kVK_Return, []), (kVK_ANSI_KeypadEnter, []): use(.usual)
+    case (kVK_Return, .shift), (kVK_ANSI_KeypadEnter, .shift): use(.alternate)
+    case (kVK_Return, .option), (kVK_ANSI_KeypadEnter, .option): use(.context)
+    case (kVK_Return, .command), (kVK_ANSI_KeypadEnter, .command): use(.usual, paste: !Prefs.pasteOnReturn)
     case (kVK_Delete, .command): change { try store.delete($0.id) }
     default:
-      guard flags == .command, let key = event.charactersIgnoringModifiers else { return false }
+      guard flags == .command, let key = event.charactersIgnoringModifiers?.lowercased() else { return false }
       switch key {
       case ",": close(); openSettings()
       case "p": change { try store.togglePin($0.id) }
-      case "c" where search.currentEditor()?.selectedRange.length == 0: use(usual, paste: false)
+      case "c" where search.currentEditor()?.selectedRange.length == 0: use(.usual, paste: false)
       // There is no Edit menu, so route these to the search field.
       case "c": NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: self)
       case "v": NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: self)
@@ -380,7 +389,7 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
         guard let n = Int(key), n <= clips.count else { return true }
         marked = []
         expandedRow = n - 1
-        use(usual)
+        use(.usual)
       default: return false
       }
     }
@@ -405,19 +414,23 @@ final class Panel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFi
     load(select: expandedRow)
   }
 
-  @objc private func doubleClicked() { if table.clickedRow >= 0 { use(usual) } }
+  @objc private func doubleClicked() { if table.clickedRow >= 0 { use(.usual) } }
 
   // MARK: Using clips
 
-  private enum Form { case normal, plain, context }
-  private var usual: Form { Prefs.plainByDefault ? .plain : .normal }
+  private enum Form { case usual, alternate, context }
 
   private func use(_ form: Form, paste: Bool? = nil) {
     let chosen = targets
     guard !chosen.isEmpty else { return }
     do {
-      // By default, "plain" only strips formatting from text. Files and images go through as they are.
-      let keepsKind = form == .normal || (form == .plain && usual == .plain && chosen.first?.kind != .text)
+      // By default, plainByDefault only strips formatting from text; ⇧↩ on an image always pastes its OCR text.
+      let keepsKind = switch (form, chosen.first?.kind) {
+      case (.usual, .text): !Prefs.plainByDefault
+      case (.usual, _): true
+      case (.alternate, .text): Prefs.plainByDefault
+      case (.alternate, _), (.context, _): false
+      }
       if keepsKind, chosen.count == 1 {
         try monitor.copy(chosen[0])
       } else {

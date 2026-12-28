@@ -65,7 +65,7 @@
 /* Colors with a role, such as --page, change in the dark theme below. The six named ones don't. */
 :root {
   color-scheme: light dark;
-  --page: var(--cream); --text: var(--ink); --deep: var(--ink); --panel: var(--mustard); --focus: var(--rust); --last: var(--teal);
+  --page: var(--cream); --text: var(--ink); --deep: var(--ink); --code: #091c1b; --panel: var(--mustard); --focus: var(--rust); --last: var(--teal);
   --action: var(--ink); --on-action: var(--cream); --action-hover: var(--rust);
   --face: #fff; --line: #000; --dither: #000; --shadow: #000;
   --cream: #fbf1dc; --ink: #0f2a29; --teal: #23605c;
@@ -148,7 +148,7 @@ header a { padding-block: 8px; }
 .split h2 + p { margin-top: 20px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 0; vertical-align: baseline; }
-th { width: 7.5rem; font: 400 1.25rem var(--mac); white-space: nowrap; }
+th { width: 9rem; padding-right: 16px; font: 400 1.25rem var(--mac); white-space: nowrap; }
 .plain { background: var(--panel); }
 .plain .split, .split.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .plain .split { align-items: center; }
@@ -156,7 +156,7 @@ th { width: 7.5rem; font: 400 1.25rem var(--mac); white-space: nowrap; }
 .plain img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .facts { padding: 0; list-style: none; display: grid; gap: 20px; }
 .facts strong { font-weight: 700; }
-pre { margin-top: 28px; padding: 22px 24px; background: #091c1b; font: 400 1rem/1.8 var(--mono); overflow-x: auto; border-radius: 0 18px 0 0; }
+pre { margin-top: 28px; padding: 22px 24px; background: var(--code); font: 400 1rem/1.8 var(--mono); overflow-x: auto; border-radius: 0 18px 0 0; }
 .copy { min-width: 11.5rem; margin-top: 16px; font: 700 1rem var(--body); color: var(--ink); background: var(--mustard); border: 0; padding: 13px 22px; border-radius: 0 14px 0 0; cursor: pointer; }
 .copy:hover { background: var(--cream); }
 .notes p + p { margin-top: 18px; }
@@ -179,13 +179,14 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
 </style></noscript>
 </head>
 <body>
+<header class="wrap">
+  <span class="name"><img src="/flipdex/icon.png" width="44" height="44" alt=""> Flipdex</span>
+  <a href="https://github.com/alejandro-sg/flipdex">Source on GitHub</a>
+</header>
+<main>
 <div class="hero">
   <div class="wrap">
-    <header>
-      <span class="name"><img src="/flipdex/icon.png" width="44" height="44" alt=""> Flipdex</span>
-      <a href="https://github.com/alejandro-sg/flipdex">Source on GitHub</a>
-    </header>
-    <main class="grid">
+    <div class="grid">
       <div>
         <h1>Clipboard history for your Mac</h1>
         <p class="lead">Flipdex keeps what you copy in a card file, so you can flip back and paste it again.</p>
@@ -210,7 +211,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
           <div class="foot"><button data-by="-1">↑ Back</button><span id="count" aria-live="polite"></span><button data-by="1">↓ Next</button></div>
         </div>
       </div>
-    </main>
+    </div>
   </div>
 </div>
 
@@ -226,9 +227,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
     <tr><th scope="row">⇧⌘C</th><td>Open Flipdex from any app</td></tr>
     <tr><th scope="row">↓ ↑</th><td>Flip through the clips</td></tr>
     <tr><th scope="row">↩</th><td>Paste</td></tr>
-    <tr><th scope="row">⇧↩</th><td>Paste as plain text</td></tr>
+    <tr><th scope="row">⇧↩</th><td>Paste as plain text, or the text in an image</td></tr>
+    <tr><th scope="row">⌥↩</th><td>Paste for AI, with source app and credentials removed</td></tr>
+    <tr><th scope="row">⇥</th><td>Mark several clips to paste together</td></tr>
+    <tr><th scope="row">⌘↩ or ⌘C</th><td>Copy without pasting</td></tr>
     <tr><th scope="row">⌘1 to ⌘9</th><td>Paste that clip</td></tr>
-    <tr><th scope="row">⌘⌫</th><td>Delete the clip</td></tr>
+    <tr><th scope="row">⌘P / ⌘⌫</th><td>Pin / delete</td></tr>
+    <tr><th scope="row">⌘,</th><td>Settings</td></tr>
   </table>
 </section>
 
@@ -265,6 +270,7 @@ scripts/install.sh</code></pre>
     </div>
   </div>
 </section>
+</main>
 
 <footer class="wrap">
   <span>Made by <a href="https://alejandrosierra.com">Alejandro Sierra</a></span>

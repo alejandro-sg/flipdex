@@ -64,6 +64,8 @@ private let start = Date(timeIntervalSince1970: 1_000_000)
   let samples = [
     fakeKey, "AKIA" + "IOSFODNN7EXAMPLE", "ghp_" + String(repeating: "x", count: 36),
     "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----",
+    "-----BEGIN PGP PRIVATE KEY BLOCK-----\nabc\n-----END PGP PRIVATE KEY BLOCK-----",
+    "Authorization: Bearer abcdef1234567890",
     "DB_PASSWORD=hunter2hunter2", "postgres://user:pa55@host/db", #""api_key": "abcdef123456789""#,
   ]
   for sample in samples {
@@ -71,7 +73,9 @@ private let start = Date(timeIntervalSince1970: 1_000_000)
     #expect(!Secrets.found(in: Secrets.redact(sample)), "\(sample)")
   }
   #expect(Secrets.redact("DB_PASSWORD=hunter2hunter2 ok") == "DB_PASSWORD=[redacted] ok")
-  for plain in ["let token = makeToken(user1)", "https://example.com:8080/a@b", "ask-me-anything-about-this-topic", "password: "] {
+  #expect(Secrets.redact("Authorization: Bearer abcdef1234567890") == "Authorization: Bearer [redacted]")
+  for plain in ["let token = makeToken(user1)", "https://example.com:8080/a@b", "ask-me-anything-about-this-topic", "password: ",
+                "Authorization: Bearer short"] {
     #expect(!Secrets.found(in: plain), "\(plain)")
   }
 }
@@ -193,4 +197,57 @@ private func request(_ store: Store, _ tool: String, _ args: String) -> String {
   let rules = Rules(patterns: ["(", #"^\d{6}$"#])  // the broken pattern is skipped
   #expect(!rules.allow("123456"))
   #expect(rules.allow("1234567"))
+}
+
+@Test func imageOCRSecretNeverExposedToAgentsAndRespectsSecretMinutesZero() throws {
+  let store = try makeStore()
+  store.agentAccess = true
+  store.secretMinutes = 0
+  let dropped = try store.add(Capture(kind: .image, text: "key \(fakeKey)", preview: "10 × 10",
+                                      contents: [("public.png", Data([1]))]))
+  #expect(dropped == nil)
+  #expect(try store.clips().isEmpty)
+  #expect(!request(store, "search_clips", "{}").contains("key"))
+
+  store.secretMinutes = 10
+  let id = try #require(try store.add(Capture(kind: .image, text: "key \(fakeKey)", preview: "10 × 10",
+                                              contents: [("public.png", Data([2]))])))
+  let clip = try #require(try store.clips().first)
+  #expect(clip.secret)
+  #expect(clip.preview == "key [redacted]")
+  #expect(try store.text(id) == "key \(fakeKey)")
+  #expect(!request(store, "search_clips", "{}").contains("key"))
+  #expect(request(store, "get_clip", "{\"id\":\(id)}").contains("No clip"))
+}
+
+@Test func emptyDataFlavorSavesWithoutNullError() throws {
+  let store = try makeStore()
+  let id = try #require(try store.add(Capture(kind: .text, text: "hello",
+                                              contents: [("public.utf8-plain-text", Data("hello".utf8)), ("public.rtf", Data())])))
+  let contents = try store.contents(id)
+  #expect(contents.count == 2)
+  #expect(contents[1].type == "public.rtf")
+  #expect(contents[1].data.isEmpty)
+}
+
+@Test func mcpGetClipRejectsBooleansAndFloats() throws {
+  let store = try makeStore()
+  store.agentAccess = true
+  let id = try #require(try store.add(text("first clip")))
+  #expect(id == 1)
+  #expect(request(store, "get_clip", "{\"id\":true}").contains("No clip"))
+  #expect(request(store, "get_clip", "{\"id\":false}").contains("No clip"))
+  #expect(request(store, "get_clip", "{\"id\":1.5}").contains("No clip"))
+  #expect(request(store, "get_clip", "{\"id\":\"1\"}").contains("No clip"))
+  #expect(request(store, "get_clip", "{\"id\":1}").contains("first clip"))
+}
+
+@Test func storeHardensDirectoryAndDatabasePermissions() throws {
+  let dir = tempDir()
+  try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o755])
+  _ = try Store(directory: dir)
+  let dirMode = (try FileManager.default.attributesOfItem(atPath: dir.path)[.posixPermissions] as? NSNumber)?.intValue
+  let dbMode = (try FileManager.default.attributesOfItem(atPath: dir.appending(path: "history.sqlite").path)[.posixPermissions] as? NSNumber)?.intValue
+  #expect(dirMode == 0o700)
+  #expect(dbMode == 0o600)
 }
